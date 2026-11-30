@@ -17,8 +17,8 @@ represent a schema as a dictionary of ``Table`` objects.  Tables have
 .. rst-class:: nice-list
 
     * A dictionary of ``Column`` objects specifying a database column's name,
-      type, and nullability, as well as whether or not the column is part of
-      the table's primary key, and whether or not the column is part of a
+      type, and nullability, as well as whether or not the column is generated,
+      has a default value, is part of the table's primary key, or is part of a
       unique index.
 
     * A list of ``ForeignKey`` objects which are references from the tables.
@@ -50,11 +50,13 @@ represent a schema as a dictionary of ``Table`` objects.  Tables have
 
     @dataclass
     class Column:
-        name     : str
-        type     : str
-        nullable : bool
-        pk       : bool
-        unique   : bool
+        name      : str
+        type      : str
+        nullable  : bool
+        generated : bool
+        default   : bool
+        pk        : bool
+        unique    : bool
 
     @dataclass
     class ForeignKey:
@@ -70,13 +72,13 @@ represent a schema as a dictionary of ``Table`` objects.  Tables have
             return all(col.pk for col in self.from_cols)
 
 SQLite uses case-insensitive name comparison for the ASCII portion of names.
-Function ``object_name(name)`` maps all uppercase ASCII characters of ``name``
-to lowercase.  Schema dictionaries (table and column) use keys returned by
-``object_name``.
+Function ``fold_name(name)`` maps all uppercase ASCII characters of ``name`` to
+lowercase.  Schema dictionaries (table and column) use keys returned by
+``fold_name``.
 
 .. code:: python
 
-    def object_name(name: str) -> str:
+    def fold_name(name: str) -> str:
         return name.translate(_ASCII_LOWER)
 
     _ASCII_LOWER = str.maketrans(
@@ -90,7 +92,7 @@ Schema Loading
 
 Function ``load_schema(connection)`` returns a schema given a SQLite database
 connection by querying the built-in table ``sqlite_schema`` and various virtual
-table functions such ``pragram_table_xinfo()``.
+table functions such as ``pragma_table_xinfo()``.
 
 .. code:: python
 
@@ -106,7 +108,7 @@ table functions such ``pragram_table_xinfo()``.
         #
 
         schema:dict[str,Table] = {
-            object_name(name): Table(name,{},[])
+            fold_name(name): Table(name,{},[])
             for (name,) in query("""
                 select name from sqlite_schema
                 where type = 'table'""")
@@ -121,32 +123,33 @@ table functions such ``pragram_table_xinfo()``.
         for table in schema.values():
 
             unique_cols = {
-                object_name(name)
+                fold_name(name)
                 for (name,) in query("""
                     select index_info.name
-                    from pragma_index_list(:table_name) index_list,
-                         pragma_index_info(index_list.name) index_info
+                    from pragma_index_list(:table_name,'main') index_list,
+                         pragma_index_info(index_list.name,'main') index_info
                     where index_list."unique" = 1 and index_info.name is not null;
                     """, table_name=table.name)
             }
 
             rowid_pk = not query("""
                 select 1
-                from pragma_index_list(:table_name)
+                from pragma_index_list(:table_name,'main')
                 where origin = 'pk'""", table_name=table.name)
 
-            for name, type, notnull, pk in query("""
-                    select name, type, "notnull", pk
-                    from pragma_table_xinfo(:table_name)
+            for name, type, notnull, default, pk, hidden in query("""
+                    select name, type, "notnull", dflt_value, pk, hidden
+                    from pragma_table_xinfo(:table_name,'main')
                     where hidden <> 1""", table_name=table.name):
-                objname = object_name(name)
-                table.columns[objname] = Column(
-                    name=name, type=type,
+                objname = fold_name(name)
+                table.columns[objname] = Column(name=name, type=type,
                     nullable=not (notnull or pk and rowid_pk),
-                    pk=bool(pk), unique=(objname in unique_cols))
+                    default=(default is not None), pk=bool(pk),
+                    generated=(hidden in (2,3)), unique=objname in unique_cols)
 
         #
-        # Load foreign keys.
+        # Load foreign keys.  SQLite allows foreign keys to reference non-existent
+        # tables or columns.  The diagrammer does not.
         #
 
         for table in schema.values():
@@ -155,20 +158,22 @@ table functions such ``pragram_table_xinfo()``.
 
             for id, to_table, from_col, to_col in query("""
                     select id, "table", "from", "to"
-                    from pragma_foreign_key_list(:table_name)
+                    from pragma_foreign_key_list(:table_name,'main')
                     """, table_name=table.name):
                 group[id].append((to_table,from_col,to_col))
 
             for id, refs in group.items():
-                to_table  = schema[object_name(refs[0][0])]
+                try:
+                    to_table = schema[fold_name(refs[0][0])]
+                    to_cols = (None if refs[0][2] is None else
+                               tuple(to_table.columns[fold_name(ref[2])]
+                                     for ref in refs))
+                except KeyError:
+                    raise RuntimeError(f"Stray foreign key of {table.name}")
+                from_cols = tuple(table.columns[fold_name(ref[1])] for ref in refs)
                 table.references.append(
                     ForeignKey(from_table=table, to_table=to_table,
-                            from_cols=tuple(
-                                table.columns[object_name(ref[1])]
-                                for ref in refs),
-                            to_cols=tuple(
-                                to_table.columns[object_name(ref[2])]
-                                for ref in refs)))
+                               from_cols=from_cols, to_cols=to_cols))
 
         return schema
 
@@ -182,8 +187,9 @@ database named ``registration.sqlite``.
 
 .. code:: python
 
-    with closing(sqlite3.connect("file:registration.sqlite?mode=ro",
-                                 uri=True, autocommit=True)) as connection:
+    with closing(sqlite3.connect(
+            "file:registration.sqlite?mode=ro",
+            uri=True, autocommit=True)) as connection:
         registration_schema = load_schema(connection)
 
 We can better understand the schema data by inspecting the ``section`` table
@@ -192,7 +198,7 @@ from that database.
 .. code:: python
 
     from pprint import pprint
-    pprint(registration_schema[object_name('section')],depth=3)
+    pprint(registration_schema[fold_name('section')],depth=3)
 
 which prints
 
@@ -202,16 +208,22 @@ which prints
           columns={'class_id': Column(name='class_id',
                                       type='INTEGER',
                                       nullable=False,
+                                      generated=False,
+                                      default=False,
                                       pk=True,
                                       unique=True),
                    'lead_ta_id': Column(name='lead_ta_id',
                                         type='INTEGER',
                                         nullable=True,
+                                        generated=False,
+                                        default=False,
                                         pk=False,
                                         unique=False),
-                   'section_id': Column(name='section_id',
+                   'section_no': Column(name='section_no',
                                         type='INTEGER',
                                         nullable=False,
+                                        generated=False,
+                                        default=False,
                                         pk=True,
                                         unique=True)},
           references=[ForeignKey(from_table=...,
@@ -219,13 +231,13 @@ which prints
                                                 columns={...},
                                                 references=[...]),
                                  from_cols=(...),
-                                 to_cols=(...)),
+                                 to_cols=None),
                       ForeignKey(from_table=...,
                                  to_table=Table(name='class',
                                                 columns={...},
                                                 references=[...]),
                                  from_cols=(...,),
-                                 to_cols=(...,))])
+                                 to_cols=None)])
 
 
 Node Labels
@@ -237,8 +249,9 @@ each table as part of the node, Graphviz HTML labels are the best choice.
 
 Each node label will be an HTML table with a row for the database table name
 and rows for each database column.  Database column rows will have four cells:
-tag, name, type, and nullability.  The tag will indicate if the column is part
-of a primary key, a foreign key, or a unique index.
+tag, name, type, and trait.  The tag will indicate if the column is part of a
+primary key, a foreign key, or a unique index.  The trait will indicate if the
+column is generated, has a default value, or is nullable.
 
 We use :ref:`markup_subclasses` defined in module ``gvdot.markup`` to build the
 Graphviz HTML.
@@ -251,7 +264,7 @@ Graphviz HTML.
     def table_markup(table:Table) -> Markup:
 
         html_table = HtmlTable(
-            cellspacing=0, cellborder=0, border=1, bgcolor="#eaeaef")
+            cellspacing=0, cellborder=0, border=1, bgcolor="#ecebea")
 
         html_table.add(TR(
             TD(Font(Bold(table.name), point_size=13, color="#ec8"),
@@ -262,18 +275,22 @@ Graphviz HTML.
         for col in table.columns.values():
 
             col_fk = any(col in fk.from_cols for fk in table.references)
-            tag, tag_color = (("PK", "darkgreen") if col.pk else
-                              ("FK", "webpurple") if col_fk else
-                              ("U", "goldenrod") if col.unique else
-                              ("", "black"))
+            tag, tag_color = (("PK", "#0f766e") if col.pk else
+                              ("FK", "#9333ea") if col_fk else
+                              ("U", "#c2700c") if col.unique else
+                              (" ", "black"))
 
-            indicator = Bold("?") if col.nullable else ""
+            trait, trait_color = (
+                (Bold("G"),"#be185d") if col.generated else
+                (Bold("D"),"#0284c7") if col.default else
+                (Bold("?"),"#4f46e5") if col.nullable else
+                (" ","black"))
 
             html_table.add(TR(
                 TD(Font(Bold(tag), color=tag_color, point_size=8), align="left"),
                 TD(Font(col.name + " ", point_size=10), align="left"),
                 TD(Font(col.type, point_size=8, color="#338"), align="left"),
-                TD(Font(indicator, point_size=8, color="#338"))))
+                TD(Font(trait, point_size=8, color=trait_color))))
 
         return Font(html_table, face="sans-serif")
 
@@ -292,7 +309,7 @@ Here is the label for table ``section``:
 .. code:: python
 
     dot = Dot().node_default(shape="plain")
-    dot.node(1, label=table_markup(registration_schema[object_name('section')]))
+    dot.node(1, label=table_markup(registration_schema[fold_name('section')]))
     dot.show()
 
 .. figure:: _static/examples/sqlite-node.svg
@@ -302,8 +319,11 @@ Here is the label for table ``section``:
 Theme
 -----
 
-As mentioned earlier, we use edges to depict foreign keys.  Those edges must
-communicate four things about a foreign key:
+As mentioned earlier, we use edges to depict foreign keys.  Because the
+referenced table is often viewed as a parent of the child referencing table,
+those edges will be from referenced to referencing table.
+
+The edges must communicate four things about a foreign key:
 
 .. rst-class:: compact-nice-list
 
@@ -319,7 +339,7 @@ We define a theme for our schema diagram to address all four with edge roles:
 
     * - Role Name
       - Style
-      - Arrowhead
+      - Arrowtail
       - Assigned If
     * - identifying
       - solid
@@ -346,8 +366,9 @@ Every edge will be assigned two roles:
     * one of "identifying" and "nonidentifying", and
     * one of "mandatory" and "optional".
 
-Because every edge will have an arrowhead, (1) and (2) will be addressed by
-apparent directionality.  The visual distinction between "identifying" and
+Since every edge will have an arrowtail, (1) and (2) will be addressed by
+apparent directionality.  (Assigning to arrowtail places a shape on the
+referenced table end.)  The visual distinction between "identifying" and
 "nonidentifying" addresses (3).  Similarly, the orthogonal visual distinction
 between "mandatory" and "optional" addresses (4).
 
@@ -356,31 +377,42 @@ The rest of the theme is straightforward.
 .. code:: python
 
     schema_theme = Dot()
-    schema_theme.graph(splines="true", layout="neato")
+    schema_theme.graph(nodesep=0.5, layout="dot")
     schema_theme.node_default(shape="plain")
-    schema_theme.edge_default(len=2.5, penwidth=2.0, color="#544")
+    schema_theme.edge_default(dir="both", len=2.5, penwidth=2.0, color="#544")
+    schema_theme.edge_default(arrowhead="none")
     schema_theme.edge_role("identifying", style="solid")
     schema_theme.edge_role("nonidentifying", style="dashed")
-    schema_theme.edge_role("mandatory", arrowhead="normal")
-    schema_theme.edge_role("optional", arrowhead="onormal")
+    schema_theme.edge_role("mandatory", arrowtail="normal")
+    schema_theme.edge_role("optional", arrowtail="onormal")
+    schema_theme.graph_role("group", cluster=True, peripheries=0)
 
 Dot Object Generator
 --------------------
 
-Now comes the easiest part: writing the Dot object generator.
+Now comes the easiest part: writing the Dot object generator.  Optional
+parameter ``table_groups`` allows the caller to specify that tables should be placed
+together in the diagram.
 
 .. code:: python
 
-    def schema_diagram(schema:Schema) -> Dot:
+    def schema_diagram(schema:Schema,
+                       table_groups:list[tuple[str,...]]=[]) -> Dot:
 
         dot = Dot(directed=True, multigraph=True).use_theme(schema_theme)
+
+        for group in table_groups:
+            block = dot.subgraph().graph(role="group")
+            for name in group:
+                table = schema[fold_name(name)]
+                block.node(table.name)
 
         for table in schema.values():
             dot.node(table.name, label=table_markup(table))
 
         for table in schema.values():
             for fk in table.references:
-                dot.edge(table.name, fk.to_table.name, role=(
+                dot.edge(fk.to_table.name, table.name, role=(
                     ("mandatory" if fk.mandatory() else "optional"),
                     ("identifying" if fk.identifying() else "nonidentifying")))
 
@@ -394,10 +426,28 @@ Let's see what the registration schema looks like.
 .. code:: python
 
     diagram = schema_diagram(registration_schema)
-    diagram.show()
+    diagram.show(size="7,7")
+
+.. figure:: _static/examples/sqlite-schema-default.svg
+    :align: center
+    :scale: 79%
+    :alt: Course registration schema without table groups
+
+|br| While that's not bad for a first look, the structure might be clearer if
+we grouped tables that have strong logical connections.
+
+.. code:: python
+
+    diagram = schema_diagram(registration_schema, table_groups=[
+         ('person', 'instructor', 'student'),
+         ('class', 'section'),
+         ('course', 'prerequisite'),
+    ])
+    diagram.show(size="7,7")
 
 .. figure:: _static/examples/sqlite-schema.svg
     :align: center
+    :scale: 90%
     :alt: Course registration schema showing tables, columns, and foreign keys
 
 |br| You can run the SQLite Schema Diagrammer example yourself by downloading

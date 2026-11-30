@@ -1,5 +1,14 @@
 ## Unreleased
 
+#### Changed
+- Extended the sample `registration.sqlite` database used for the schema
+  diagrammer example, and switched to using the `dot` layout engine.
+
+#### Fixed
+- The SQLite schema diagrammer example now handles schemas that have temporary
+  tables and indexes obscuring main tables and indexes, and also rejects
+  dangling foreign key references permitted by SQLite.
+
 ## [1.6.0] - 2026-11-23
 
 #### Added
