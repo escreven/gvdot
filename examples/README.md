@@ -29,7 +29,6 @@
       <a href="https://github.com/escreven/gvdot/blob/main/examples/sqlite-schema.ipynb">
         <img src="../doc/_static/examples/sqlite-schema-bg.svg"
              height="240" alt="SQLite schema diagram">
-        <br>
         <br><strong>sqlite-schema.ipynb</strong>
       </a>
     </td>
