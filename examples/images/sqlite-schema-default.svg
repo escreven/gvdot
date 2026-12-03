@@ -20,7 +20,7 @@
 <text xml:space="preserve" text-anchor="start" x="286" y="-664.75" font-family="sans-serif" font-size="10.00">id </text>
 <text xml:space="preserve" text-anchor="start" x="317" y="-665.12" font-family="sans-serif" font-size="8.00" fill="#333388">INTEGER</text>
 <text xml:space="preserve" text-anchor="start" x="357" y="-665.12" font-family="sans-serif" font-size="8.00"> </text>
-<text xml:space="preserve" text-anchor="start" x="270.75" y="-650.02" font-family="sans-serif" font-weight="bold" font-size="8.00"> </text>
+<text xml:space="preserve" text-anchor="start" x="270.75" y="-649.88" font-family="sans-serif" font-size="8.00"> </text>
 <text xml:space="preserve" text-anchor="start" x="286" y="-649.5" font-family="sans-serif" font-size="10.00">name </text>
 <text xml:space="preserve" text-anchor="start" x="317" y="-649.88" font-family="sans-serif" font-size="8.00" fill="#333388">TEXT</text>
 <text xml:space="preserve" text-anchor="start" x="357" y="-649.88" font-family="sans-serif" font-size="8.00"> </text>
@@ -28,7 +28,7 @@
 <text xml:space="preserve" text-anchor="start" x="286" y="-634.25" font-family="sans-serif" font-size="10.00">email </text>
 <text xml:space="preserve" text-anchor="start" x="317" y="-634.62" font-family="sans-serif" font-size="8.00" fill="#333388">TEXT</text>
 <text xml:space="preserve" text-anchor="start" x="357" y="-634.62" font-family="sans-serif" font-size="8.00"> </text>
-<text xml:space="preserve" text-anchor="start" x="270.75" y="-619.52" font-family="sans-serif" font-weight="bold" font-size="8.00"> </text>
+<text xml:space="preserve" text-anchor="start" x="270.75" y="-619.38" font-family="sans-serif" font-size="8.00"> </text>
 <text xml:space="preserve" text-anchor="start" x="286" y="-619" font-family="sans-serif" font-size="10.00">role </text>
 <text xml:space="preserve" text-anchor="start" x="317" y="-619.38" font-family="sans-serif" font-size="8.00" fill="#333388">TEXT</text>
 <text xml:space="preserve" text-anchor="start" x="357" y="-619.38" font-family="sans-serif" font-size="8.00"> </text>
@@ -68,7 +68,7 @@
 <text xml:space="preserve" text-anchor="start" x="322.88" y="-401.25" font-family="sans-serif" font-size="10.00">id </text>
 <text xml:space="preserve" text-anchor="start" x="350.12" y="-401.62" font-family="sans-serif" font-size="8.00" fill="#333388">INTEGER</text>
 <text xml:space="preserve" text-anchor="start" x="390.12" y="-401.62" font-family="sans-serif" font-size="8.00"> </text>
-<text xml:space="preserve" text-anchor="start" x="307.62" y="-386.52" font-family="sans-serif" font-weight="bold" font-size="8.00"> </text>
+<text xml:space="preserve" text-anchor="start" x="307.62" y="-386.38" font-family="sans-serif" font-size="8.00"> </text>
 <text xml:space="preserve" text-anchor="start" x="322.88" y="-386" font-family="sans-serif" font-size="10.00">level </text>
 <text xml:space="preserve" text-anchor="start" x="350.12" y="-386.38" font-family="sans-serif" font-size="8.00" fill="#333388">TEXT</text>
 <text xml:space="preserve" text-anchor="start" x="390.12" y="-386.38" font-family="sans-serif" font-size="8.00"> </text>
@@ -153,11 +153,11 @@
 <text xml:space="preserve" text-anchor="start" x="229.5" y="-59.38" font-family="sans-serif" font-size="10.00">section_no </text>
 <text xml:space="preserve" text-anchor="start" x="301.75" y="-59.75" font-family="sans-serif" font-size="8.00" fill="#333388">INTEGER</text>
 <text xml:space="preserve" text-anchor="start" x="343.62" y="-59.75" font-family="sans-serif" font-size="8.00"> </text>
-<text xml:space="preserve" text-anchor="start" x="214.25" y="-44.65" font-family="sans-serif" font-weight="bold" font-size="8.00"> </text>
+<text xml:space="preserve" text-anchor="start" x="214.25" y="-44.5" font-family="sans-serif" font-size="8.00"> </text>
 <text xml:space="preserve" text-anchor="start" x="229.5" y="-44.12" font-family="sans-serif" font-size="10.00">status </text>
 <text xml:space="preserve" text-anchor="start" x="301.75" y="-44.5" font-family="sans-serif" font-size="8.00" fill="#333388">TEXT</text>
 <text xml:space="preserve" text-anchor="start" x="341.75" y="-44.65" font-family="sans-serif" font-weight="bold" font-size="8.00" fill="#0284c7">D</text>
-<text xml:space="preserve" text-anchor="start" x="214.25" y="-29.4" font-family="sans-serif" font-weight="bold" font-size="8.00"> </text>
+<text xml:space="preserve" text-anchor="start" x="214.25" y="-29.25" font-family="sans-serif" font-size="8.00"> </text>
 <text xml:space="preserve" text-anchor="start" x="229.5" y="-28.88" font-family="sans-serif" font-size="10.00">waitlist_priority </text>
 <text xml:space="preserve" text-anchor="start" x="301.75" y="-29.25" font-family="sans-serif" font-size="8.00" fill="#333388">INTEGER</text>
 <text xml:space="preserve" text-anchor="start" x="342.12" y="-29.4" font-family="sans-serif" font-weight="bold" font-size="8.00" fill="#4f46e5">?</text>
@@ -184,11 +184,11 @@
 <text xml:space="preserve" text-anchor="start" x="73.25" y="-517.75" font-family="sans-serif" font-size="10.00">name </text>
 <text xml:space="preserve" text-anchor="start" x="123.75" y="-518.12" font-family="sans-serif" font-size="8.00" fill="#333388">TEXT</text>
 <text xml:space="preserve" text-anchor="start" x="163.75" y="-518.12" font-family="sans-serif" font-size="8.00"> </text>
-<text xml:space="preserve" text-anchor="start" x="58" y="-503.02" font-family="sans-serif" font-weight="bold" font-size="8.00"> </text>
+<text xml:space="preserve" text-anchor="start" x="58" y="-502.88" font-family="sans-serif" font-size="8.00"> </text>
 <text xml:space="preserve" text-anchor="start" x="73.25" y="-502.5" font-family="sans-serif" font-size="10.00">start_date </text>
 <text xml:space="preserve" text-anchor="start" x="123.75" y="-502.88" font-family="sans-serif" font-size="8.00" fill="#333388">TEXT</text>
 <text xml:space="preserve" text-anchor="start" x="163.75" y="-502.88" font-family="sans-serif" font-size="8.00"> </text>
-<text xml:space="preserve" text-anchor="start" x="58" y="-487.77" font-family="sans-serif" font-weight="bold" font-size="8.00"> </text>
+<text xml:space="preserve" text-anchor="start" x="58" y="-487.62" font-family="sans-serif" font-size="8.00"> </text>
 <text xml:space="preserve" text-anchor="start" x="73.25" y="-487.25" font-family="sans-serif" font-size="10.00">end_date </text>
 <text xml:space="preserve" text-anchor="start" x="123.75" y="-487.62" font-family="sans-serif" font-size="8.00" fill="#333388">TEXT</text>
 <text xml:space="preserve" text-anchor="start" x="163.75" y="-487.62" font-family="sans-serif" font-size="8.00"> </text>
@@ -215,7 +215,7 @@
 <text xml:space="preserve" text-anchor="start" x="462.5" y="-510.12" font-family="sans-serif" font-size="10.00">code </text>
 <text xml:space="preserve" text-anchor="start" x="490.5" y="-510.5" font-family="sans-serif" font-size="8.00" fill="#333388">TEXT</text>
 <text xml:space="preserve" text-anchor="start" x="530.5" y="-510.5" font-family="sans-serif" font-size="8.00"> </text>
-<text xml:space="preserve" text-anchor="start" x="447.25" y="-495.4" font-family="sans-serif" font-weight="bold" font-size="8.00"> </text>
+<text xml:space="preserve" text-anchor="start" x="447.25" y="-495.25" font-family="sans-serif" font-size="8.00"> </text>
 <text xml:space="preserve" text-anchor="start" x="462.5" y="-494.88" font-family="sans-serif" font-size="10.00">title </text>
 <text xml:space="preserve" text-anchor="start" x="490.5" y="-495.25" font-family="sans-serif" font-size="8.00" fill="#333388">TEXT</text>
 <text xml:space="preserve" text-anchor="start" x="530.5" y="-495.25" font-family="sans-serif" font-size="8.00"> </text>
@@ -279,15 +279,15 @@
 <text xml:space="preserve" text-anchor="start" x="78.75" y="-649.5" font-family="sans-serif" font-size="10.00">number </text>
 <text xml:space="preserve" text-anchor="start" x="122.5" y="-649.88" font-family="sans-serif" font-size="8.00" fill="#333388">TEXT</text>
 <text xml:space="preserve" text-anchor="start" x="164.38" y="-649.88" font-family="sans-serif" font-size="8.00"> </text>
-<text xml:space="preserve" text-anchor="start" x="63.5" y="-634.77" font-family="sans-serif" font-weight="bold" font-size="8.00"> </text>
+<text xml:space="preserve" text-anchor="start" x="63.5" y="-634.62" font-family="sans-serif" font-size="8.00"> </text>
 <text xml:space="preserve" text-anchor="start" x="78.75" y="-634.25" font-family="sans-serif" font-size="10.00">floor </text>
 <text xml:space="preserve" text-anchor="start" x="122.5" y="-634.62" font-family="sans-serif" font-size="8.00" fill="#333388">INTEGER</text>
 <text xml:space="preserve" text-anchor="start" x="164.38" y="-634.62" font-family="sans-serif" font-size="8.00"> </text>
-<text xml:space="preserve" text-anchor="start" x="63.5" y="-619.52" font-family="sans-serif" font-weight="bold" font-size="8.00"> </text>
+<text xml:space="preserve" text-anchor="start" x="63.5" y="-619.38" font-family="sans-serif" font-size="8.00"> </text>
 <text xml:space="preserve" text-anchor="start" x="78.75" y="-619" font-family="sans-serif" font-size="10.00">type </text>
 <text xml:space="preserve" text-anchor="start" x="122.5" y="-619.38" font-family="sans-serif" font-size="8.00" fill="#333388">TEXT</text>
 <text xml:space="preserve" text-anchor="start" x="164.38" y="-619.38" font-family="sans-serif" font-size="8.00"> </text>
-<text xml:space="preserve" text-anchor="start" x="63.5" y="-604.27" font-family="sans-serif" font-weight="bold" font-size="8.00"> </text>
+<text xml:space="preserve" text-anchor="start" x="63.5" y="-604.12" font-family="sans-serif" font-size="8.00"> </text>
 <text xml:space="preserve" text-anchor="start" x="78.75" y="-603.75" font-family="sans-serif" font-size="10.00">capacity </text>
 <text xml:space="preserve" text-anchor="start" x="122.5" y="-604.12" font-family="sans-serif" font-size="8.00" fill="#333388">INTEGER</text>
 <text xml:space="preserve" text-anchor="start" x="162.5" y="-604.27" font-family="sans-serif" font-weight="bold" font-size="8.00" fill="#0284c7">D</text>
@@ -314,15 +314,15 @@
 <text xml:space="preserve" text-anchor="start" x="55.62" y="-97.5" font-family="sans-serif" font-size="10.00">meeting_no </text>
 <text xml:space="preserve" text-anchor="start" x="120.38" y="-97.88" font-family="sans-serif" font-size="8.00" fill="#333388">INTEGER</text>
 <text xml:space="preserve" text-anchor="start" x="161.88" y="-97.88" font-family="sans-serif" font-size="8.00"> </text>
-<text xml:space="preserve" text-anchor="start" x="40.38" y="-82.78" font-family="sans-serif" font-weight="bold" font-size="8.00"> </text>
+<text xml:space="preserve" text-anchor="start" x="40.38" y="-82.62" font-family="sans-serif" font-size="8.00"> </text>
 <text xml:space="preserve" text-anchor="start" x="55.62" y="-82.25" font-family="sans-serif" font-size="10.00">day_of_week </text>
 <text xml:space="preserve" text-anchor="start" x="120.38" y="-82.62" font-family="sans-serif" font-size="8.00" fill="#333388">INTEGER</text>
 <text xml:space="preserve" text-anchor="start" x="161.88" y="-82.62" font-family="sans-serif" font-size="8.00"> </text>
-<text xml:space="preserve" text-anchor="start" x="40.38" y="-67.53" font-family="sans-serif" font-weight="bold" font-size="8.00"> </text>
+<text xml:space="preserve" text-anchor="start" x="40.38" y="-67.38" font-family="sans-serif" font-size="8.00"> </text>
 <text xml:space="preserve" text-anchor="start" x="55.62" y="-67" font-family="sans-serif" font-size="10.00">start_time </text>
 <text xml:space="preserve" text-anchor="start" x="120.38" y="-67.38" font-family="sans-serif" font-size="8.00" fill="#333388">TEXT</text>
 <text xml:space="preserve" text-anchor="start" x="161.88" y="-67.38" font-family="sans-serif" font-size="8.00"> </text>
-<text xml:space="preserve" text-anchor="start" x="40.38" y="-52.27" font-family="sans-serif" font-weight="bold" font-size="8.00"> </text>
+<text xml:space="preserve" text-anchor="start" x="40.38" y="-52.12" font-family="sans-serif" font-size="8.00"> </text>
 <text xml:space="preserve" text-anchor="start" x="55.62" y="-51.75" font-family="sans-serif" font-size="10.00">end_time </text>
 <text xml:space="preserve" text-anchor="start" x="120.38" y="-52.12" font-family="sans-serif" font-size="8.00" fill="#333388">TEXT</text>
 <text xml:space="preserve" text-anchor="start" x="161.88" y="-52.12" font-family="sans-serif" font-size="8.00"> </text>
@@ -334,7 +334,7 @@
 <text xml:space="preserve" text-anchor="start" x="55.62" y="-21.25" font-family="sans-serif" font-size="10.00">room_id </text>
 <text xml:space="preserve" text-anchor="start" x="120.38" y="-21.62" font-family="sans-serif" font-size="8.00" fill="#333388">INTEGER</text>
 <text xml:space="preserve" text-anchor="start" x="161.88" y="-21.62" font-family="sans-serif" font-size="8.00"> </text>
-<text xml:space="preserve" text-anchor="start" x="40.38" y="-6.53" font-family="sans-serif" font-weight="bold" font-size="8.00"> </text>
+<text xml:space="preserve" text-anchor="start" x="40.38" y="-6.38" font-family="sans-serif" font-size="8.00"> </text>
 <text xml:space="preserve" text-anchor="start" x="55.62" y="-6" font-family="sans-serif" font-size="10.00">kind </text>
 <text xml:space="preserve" text-anchor="start" x="120.38" y="-6.38" font-family="sans-serif" font-size="8.00" fill="#333388">TEXT</text>
 <text xml:space="preserve" text-anchor="start" x="161.88" y="-6.38" font-family="sans-serif" font-size="8.00"> </text>

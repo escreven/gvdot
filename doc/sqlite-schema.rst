@@ -132,7 +132,7 @@ table functions such as ``pragma_table_xinfo()``.
                     """, table_name=table.name)
             }
 
-            rowid_pk = not query("""
+            pk_is_rowid = not query("""
                 select 1
                 from pragma_index_list(:table_name,'main')
                 where origin = 'pk'""", table_name=table.name)
@@ -143,7 +143,7 @@ table functions such as ``pragma_table_xinfo()``.
                     where hidden <> 1""", table_name=table.name):
                 objname = fold_name(name)
                 table.columns[objname] = Column(name=name, type=type,
-                    nullable=not (notnull or pk and rowid_pk),
+                    nullable=not (notnull or pk and pk_is_rowid),
                     default=(default is not None), pk=bool(pk),
                     generated=(hidden in (2,3)), unique=objname in unique_cols)
 
@@ -169,7 +169,7 @@ table functions such as ``pragma_table_xinfo()``.
                                tuple(to_table.columns[fold_name(ref[2])]
                                      for ref in refs))
                 except KeyError:
-                    raise RuntimeError(f"Stray foreign key of {table.name}")
+                    raise RuntimeError(f"Dangling foreign key from {table.name}")
                 from_cols = tuple(table.columns[fold_name(ref[1])] for ref in refs)
                 table.references.append(
                     ForeignKey(from_table=table, to_table=to_table,
@@ -275,9 +275,9 @@ Graphviz HTML.
         for col in table.columns.values():
 
             col_fk = any(col in fk.from_cols for fk in table.references)
-            tag, tag_color = (("PK", "#0f766e") if col.pk else
-                              ("FK", "#9333ea") if col_fk else
-                              ("U", "#c2700c") if col.unique else
+            tag, tag_color = ((Bold("PK"), "#0f766e") if col.pk else
+                              (Bold("FK"), "#9333ea") if col_fk else
+                              (Bold("U"), "#c2700c") if col.unique else
                               (" ", "black"))
 
             trait, trait_color = (
@@ -287,7 +287,7 @@ Graphviz HTML.
                 (" ","black"))
 
             html_table.add(TR(
-                TD(Font(Bold(tag), color=tag_color, point_size=8), align="left"),
+                TD(Font(tag, color=tag_color, point_size=8), align="left"),
                 TD(Font(col.name + " ", point_size=10), align="left"),
                 TD(Font(col.type, point_size=8, color="#338"), align="left"),
                 TD(Font(trait, point_size=8, color=trait_color))))
@@ -300,9 +300,9 @@ and almost entirely error free — a very different experience than trying
 to generate that HTML directly.
 
 We also didn't need to worry about escaping.  The code above incorporates table
-names, column names, and types into the markup directly, relying on
-``gvdot.markup`` to escape as needed.  While in this case there were no
-data-driven attribute values, ``gvdot.markup`` escapes those as well.
+names, column names, and types into the markup, relying on ``gvdot.markup`` to
+escape as needed.  While in this case there were no data-driven attribute
+values, ``gvdot.markup`` escapes those as well.
 
 Here is the label for table ``section``:
 
