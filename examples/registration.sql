@@ -123,7 +123,7 @@ create table registration (
     section_no integer not null,
     status     text    not null default 'pending',
     waitlist_priority integer,
-    primary key (student_id, class_id, section_no),
+    primary key (student_id, class_id),
     foreign key (student_id) references student,
     foreign key (class_id, section_no) references section,
     check (status in ('pending', 'approved', 'waitlist', 'completed',
