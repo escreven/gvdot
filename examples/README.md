@@ -68,6 +68,10 @@
 
 ### Other Files
 
+* **[copy-doc-images.sh](copy-doc-images.sh)** — Copy images used in the
+  documentation and READMEs from `examples/images/` to `doc/_static/examples/`,
+  stripping backgrounds as needed.
+
 * **[registration.sql](registration.sql)** — Creates the
   **registration.sqlite** sample database.
 
