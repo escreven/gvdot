@@ -3,12 +3,12 @@
 set -euo pipefail
 
 #
-# Copy SVG images required for doc from images/ to doc/_static/examples/.  All
-# copied images have their background stripped.  A few also have "*-bg.svg"
-# versions create that leave the the background intact.  (These are used for
-# markdown files instead of the doc.)
+# Copy updated SVG images from images/ to doc/_static/examples/.  All copied
+# images have their background stripped.  A few also have "*-bg.svg" versions
+# created that leave the background intact.  (These are used for markdown files
+# instead of the doc.)
 #
-# Use -n to report the files that would be copied without copying them.
+# Use option -n to report the files that would be copied without copying them.
 #
 
 dry_run=false
