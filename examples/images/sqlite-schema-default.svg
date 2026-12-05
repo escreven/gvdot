@@ -149,7 +149,7 @@
 <text xml:space="preserve" text-anchor="start" x="229.5" y="-74.62" font-family="sans-serif" font-size="10.00">class_id </text>
 <text xml:space="preserve" text-anchor="start" x="301.75" y="-75" font-family="sans-serif" font-size="8.00" fill="#333388">INTEGER</text>
 <text xml:space="preserve" text-anchor="start" x="343.62" y="-75" font-family="sans-serif" font-size="8.00"> </text>
-<text xml:space="preserve" text-anchor="start" x="214.25" y="-59.9" font-family="sans-serif" font-weight="bold" font-size="8.00" fill="#0f766e">PK</text>
+<text xml:space="preserve" text-anchor="start" x="214.25" y="-59.9" font-family="sans-serif" font-weight="bold" font-size="8.00" fill="#9333ea">FK</text>
 <text xml:space="preserve" text-anchor="start" x="229.5" y="-59.38" font-family="sans-serif" font-size="10.00">section_no </text>
 <text xml:space="preserve" text-anchor="start" x="301.75" y="-59.75" font-family="sans-serif" font-size="8.00" fill="#333388">INTEGER</text>
 <text xml:space="preserve" text-anchor="start" x="343.62" y="-59.75" font-family="sans-serif" font-size="8.00"> </text>
@@ -399,7 +399,7 @@
 <!-- section&#45;&gt;registration -->
 <g id="edge16" class="edge">
 <title>section&#45;&gt;registration</title>
-<path fill="none" stroke="#554444" stroke-width="2" d="M259.94,-165.08C263.29,-150.22 267.05,-133.57 270.45,-118.5"/>
+<path fill="none" stroke="#554444" stroke-width="2" stroke-dasharray="5,2" d="M259.94,-165.08C263.29,-150.22 267.05,-133.57 270.45,-118.5"/>
 <polygon fill="#554444" stroke="#554444" stroke-width="2" points="256.57,-164.13 257.78,-174.66 263.39,-165.67 256.57,-164.13"/>
 </g>
 </g>
