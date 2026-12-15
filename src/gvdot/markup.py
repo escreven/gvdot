@@ -709,7 +709,7 @@ class Font(ContainerElement[TextOrTableContent],Markup):
     def __init__(self, /, *content:TextOrTableContent,
                  color:str|None=None,
                  face:str|None=None,
-                 point_size:float|None=None):
+                 point_size:int|None=None):
         self._ce_init(Font, content, {"color": color, "face": face,
                          "point_size": point_size})
 

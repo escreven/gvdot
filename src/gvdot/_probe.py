@@ -5,7 +5,7 @@ from subprocess import CalledProcessError, TimeoutExpired
 from pathlib import Path
 from os import PathLike
 from ._core import Dot, InvocationException, ProcessException, TimeoutException
-from ._core import _invocation_str
+from ._core import _invocation_str, _infer_format
 
 __all__ = ()
 
@@ -34,6 +34,11 @@ class ProbeException(Exception):
 
         The :func:`probe` ``timeout`` argument.
 
+    .. attribute:: filename
+        :type: str|PathLike|None
+
+        The :func:`probe` ``filename`` argument.
+
     .. attribute:: directory
         :type: str|PathLike|None
 
@@ -50,18 +55,20 @@ class ProbeException(Exception):
     """
     program   : str|PathLike
     layout    : str|None
-    format    : str
+    format    : str|None
     timeout   : float|None
+    filename  : str|PathLike|None
     directory : str|PathLike|None
     issues    : tuple[str,...]
 
-    def __init__(self, program:str|PathLike, layout:str|None, format:str,
-                 timeout:float|None, directory:str|PathLike|None,
-                 issues:tuple[str,...]):
+    def __init__(self, program:str|PathLike, layout:str|None, format:str|None,
+                 timeout:float|None, filename:str|PathLike|None,
+                 directory:str|PathLike|None, issues:tuple[str,...]):
         self.program     = program
         self.layout      = layout
         self.format      = format
         self.timeout     = timeout
+        self.filename    = filename
         self.directory   = directory
         self.issues      = issues
 
@@ -69,7 +76,8 @@ class ProbeException(Exception):
 
         cause = self.__cause__
         if (isinstance(cause, InvocationException) or
-            isinstance(cause, TimeoutException)
+            isinstance(cause, TimeoutException) or
+            isinstance(cause, ValueError) and 'inference' in self.issues
         ):
             return str(cause)
 
@@ -135,7 +143,8 @@ def _dash_V(program:str|PathLike, directory:str|PathLike|None,
 
 
 def probe(program:str|PathLike='dot',*,
-          layout:str|None=None, format:str='png', timeout:float|None=None,
+          layout:str|None=None, format:str|None=None, timeout:float|None=None,
+          filename:str|PathLike|None=None,
           directory:str|PathLike|None=None) -> tuple[int,...]:
     """
     Verify the capabilities of a Graphviz installation.
@@ -148,7 +157,12 @@ def probe(program:str|PathLike='dot',*,
         If None, :func:`probe()` uses the default layout engine for
         ``program``.
 
-    :param format: The output format desired (png by default).
+    :param format: The output format desired (png by default unless
+        ``filename`` is given).
+
+    :param filename: A suppositional output filename.  If ``format`` is not
+        given, :func:`probe` attempts to infer ``format`` from ``filename``
+        in the same way :meth:`Dot.save` does.
 
     :param timeout: Limit program execution time to this many seconds.  The
         limit applies to each program :func:`probe()` may run individually; it
@@ -198,6 +212,8 @@ def probe(program:str|PathLike='dot',*,
               - The layout engine is not available
             * - format
               - The output format is not supported
+            * - inference
+              - A format could not be inferred from the given filename
             * - other
               - The program ran and failed, but the cause could not be
                 determined
@@ -252,17 +268,32 @@ def probe(program:str|PathLike='dot',*,
         version = _dash_V(program, directory, timeout)
         dash_V_ex = None
     except InvocationException as ex:
-        raise ProbeException(program, layout, format, timeout,
+        raise ProbeException(program, layout, format, timeout, filename,
                              directory, ("invocation",)) from ex
     except TimeoutException as ex:
-        raise ProbeException(program, layout, format, timeout,
+        raise ProbeException(program, layout, format, timeout, filename,
                              directory, ("timeout",)) from ex
     except ProcessException as ex:
         dash_V_ex = ex
 
     if dash_V_ex is not None or version is None:
-        raise ProbeException(program, layout, format, timeout,
+        raise ProbeException(program, layout, format, timeout, filename,
                              directory, ("identity",)) from dash_V_ex
+
+    #
+    # Attempt to infer format if it isn't given but filename is.
+    #
+
+    if (expressed_format := format) is None:
+        if filename is None:
+            expressed_format = "png"
+        else:
+            try:
+                expressed_format = _infer_format(filename)
+            except ValueError as ex:
+                raise ProbeException(
+                    program, layout, format, timeout, filename,
+                    directory, ("inference",)) from ex
 
     #
     # Try to use program to render a trivial graph with the specified layout
@@ -282,18 +313,18 @@ def probe(program:str|PathLike='dot',*,
                             timeout=timeout,directory=directory)
         except InvocationException as ex:
             raise ProbeException(program, layout, format,
-                                 timeout, directory,
+                                 timeout, filename, directory,
                                  ("invocation",)) from ex
         except TimeoutException as ex:
             raise ProbeException(program, layout, format,
-                                 timeout, directory,
+                                 timeout, filename, directory,
                                  ("timeout",)) from ex
         except ProcessException as ex:
             return ex
 
         return None
 
-    if (failure := attempt(layout,format)) is None:
+    if (failure := attempt(layout,expressed_format)) is None:
         return version
 
     #
@@ -302,7 +333,7 @@ def probe(program:str|PathLike='dot',*,
 
     baseline_ok = attempt("dot","dot")  is None
     layout_ok   = attempt(layout,"dot") is None
-    format_ok   = attempt("dot",format) is None
+    format_ok   = attempt("dot",expressed_format) is None
     issues      = []
 
     if not layout_ok and (format_ok or baseline_ok):
@@ -324,5 +355,5 @@ def probe(program:str|PathLike='dot',*,
         issues.append("other")
 
     raise ProbeException(program,layout,format,
-                         timeout, directory,
+                         timeout, filename, directory,
                          tuple(issues)) from failure

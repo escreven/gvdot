@@ -13,8 +13,9 @@ def _require_probe_ex(cause:type[Exception|None], issues:tuple[str,...],
 
     program   = kwargs.get('program','dot')
     layout    = kwargs.get('layout',None)
-    format    = kwargs.get('format','png')
+    format    = kwargs.get('format',None)
     timeout   = kwargs.get('timeout',None)
+    filename  = kwargs.get('filename',None)
     directory = kwargs.get('directory',None)
 
     ex = expect_ex(ProbeException,lambda: probe(**kwargs))
@@ -23,14 +24,18 @@ def _require_probe_ex(cause:type[Exception|None], issues:tuple[str,...],
     assert ex.layout == layout
     assert ex.format == format
     assert ex.timeout == timeout
+    assert ex.filename == filename
     assert ex.directory == directory
     assert len(issues) == len(ex.issues)
     assert all(issue in ex.issues for issue in issues)
     assert isinstance(ex.__cause__,cause)
 
     s = str(ex)
-    assert program == "." or str(program) in s
-    assert directory is None or str(directory) in s
+    if 'inference' in issues:
+        assert str(filename) in s
+    else:
+        assert program == "." or str(program) in s
+        assert directory is None or str(directory) in s
 
     if cause is ProcessException:
         assert ex.__cause__.status != 0 #type:ignore
@@ -46,20 +51,22 @@ def test_exception():
     representation.
     """
     program = Path("dot")
+    filename = Path("graph.svg")
     directory = Path("graphviz/bin")
 
-    ex = ProbeException(program,"neato","SVG",None,
+    ex = ProbeException(program,"neato","SVG",None,filename,
                         directory,("format",))
     assert ex.program is program
     assert ex.layout == "neato"
     assert ex.format == "SVG"
+    assert ex.filename is filename
     assert ex.directory is directory
     assert ex.issues == ("format",)
     s = str(ex)
     assert "SVG" in s
     assert str(directory / program) in s
 
-    ex = ProbeException(program,"neato","SVG",None,
+    ex = ProbeException(program,"neato","SVG",None,None,
                         directory,("layout",))
     assert ex.program is program
     assert ex.layout == "neato"
@@ -70,7 +77,7 @@ def test_exception():
     assert "neato" in s
     assert str(directory / program) in s
 
-    ex = ProbeException(program,"neato","SVG",None,
+    ex = ProbeException(program,"neato","SVG",None,None,
                         directory,("layout","format"))
     assert ex.program is program
     assert ex.layout == "neato"
@@ -109,14 +116,27 @@ def test_pathlike():
     assert probe(Path(path.name),directory=str(path.parent))
 
 
+def test_bad_inference():
+    """
+    Probes with filenames from which a format can't be inferred should
+    result in "inference" issues with descriptive messages and ValueError
+    causes.
+    """
+    for filename in ("graph", Path("graph.nosuchformat")):
+        ex = _require_probe_ex(filename=filename,
+                               issues=("inference",), cause=ValueError)
+        assert "infer" in str(ex)
+
+
 def test_bad_invocation():
     """
     Probes with problematic program specifications should result in
     "invocation" issues with descriptive messages and InvocationException
     causes.
     """
-    for layout, format in zip((None,"neato","nosuchlayout"),
-                              ("png","SVG","nosuchformat")):
+    for layout, format in ((None, "png"),
+                           ("neato", "SVG"),
+                           ("nosuchlayout", "nosuchformat")):
 
         def bad_invocation(program, directory=None):
             ex = _require_probe_ex(
@@ -256,6 +276,33 @@ def _mock_to_rendered(fn:Callable):
         Dot.to_rendered = save_to_rendered
 
 
+def test_inferred_format():
+    """
+    Unless a format is specified, probe() should infer the format from
+    the filename extension without regard to case.
+    """
+    def to_rendered(self, program, *, format, **kwargs):
+        assert format == "svg"
+        return b'Good to go'
+
+    with _mock_to_rendered(to_rendered):
+        assert probe(filename="graph.SvG")
+        assert probe(filename=Path("graph.svg"))
+
+
+def test_explicit_format():
+    """
+    An explicit format should take precedence over the filename extension.
+    """
+    def to_rendered(self, program, *, format, **kwargs):
+        assert format == "svg"
+        return b'Good to go'
+
+    with _mock_to_rendered(to_rendered):
+        assert probe(filename="graph.png",format="svg")
+        assert probe(filename=Path("graph"),format="svg")
+
+
 def test_default_layout_unavailable():
     """
     A program's default layout can be unavailable.
@@ -330,6 +377,7 @@ def test_diagnostic_invocation_failure():
     assert pathstr
     path = Path(pathstr)
     program = Path(path.name)
+    filename = Path("graph.png")
     directory = path.parent
 
     def to_rendered(self, program, *, format, directory, **kwargs):
@@ -344,8 +392,9 @@ def test_diagnostic_invocation_failure():
     with _mock_to_rendered(to_rendered):
         ex = _require_probe_ex(
             program=program, layout="neato", format="png",
-            directory=directory, issues=("invocation",),
-            cause=InvocationException)
+            filename=filename, directory=directory,
+            issues=("invocation",), cause=InvocationException)
 
     assert ex.program is program
+    assert ex.filename is filename
     assert ex.directory is directory
