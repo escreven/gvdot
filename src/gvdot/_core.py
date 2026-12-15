@@ -51,6 +51,24 @@ def _invocation_str(program:str|PathLike, directory:str|PathLike|None) -> str:
             raise ValueError("directory is empty")
         return join(directory,program)
 
+#
+# Return a format inferred from filename or raise ValueError if that's not
+# possible.
+#
+
+def _infer_format(filename:str|PathLike) -> str:
+    filepath = Path(filename)
+    extension = filepath.suffix.removeprefix(".").lower()
+    if extension in ('svg','png','jpg','jpeg','gif','pdf'):
+        return extension
+    if extension:
+        raise ValueError(
+            f"Cannot infer format: {filename!r} extension"
+            " it not associated with an implicit format")
+    else:
+        raise ValueError(
+            f"Cannot infer format: {filename!r} has no extension")
+
 
 class Markup:
     """
@@ -1749,15 +1767,9 @@ class Dot(Block):
         which :meth:`save` infers formats by case insensitive comparison are
         ``.svg``, ``.png``, ``.jpg``, ``.jpeg``, ``.gif``, and ``.pdf``.
         """
-        filepath = Path(filename)
 
         if format is None:
-            extension = filepath.suffix.removeprefix(".").lower()
-
-            if extension in ('svg','png','jpg','jpeg','gif','pdf'):
-                format = extension
-            else:
-                raise ValueError(f"Cannot infer format from {filename}")
+            format = _infer_format(filename)
 
         #
         # We choose to pull the data back to Python for writing to the file in
@@ -1770,7 +1782,7 @@ class Dot(Block):
 
         mode = "xb" if exclusive else "wb"
 
-        with open(filepath,mode) as f:
+        with open(filename,mode) as f:
             f.write(data)
 
     def show(self, program:str|PathLike="dot", *, format:str="svg",

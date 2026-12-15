@@ -1,8 +1,17 @@
 ## Unreleased
 
+## 1.6.1 - 2026-12-15
+
+#### Added
+- `probe()` now accepts an optional `filename` argument from which it attempts
+  to infer a target format in the same way `Dot.save()` does.
+
 #### Changed
 - Extended the sample `registration.sqlite` database used for the schema
   diagrammer example, and switched to using the `dot` layout engine.
+- `markup.Font` element attribute `point_size` is now an `int` instead of a
+  `float`. Graphviz truncates `point_size`, so accepting a `float` value is
+  misleading.
 
 #### Fixed
 - The SQLite schema diagrammer example now handles schemas that have temporary
