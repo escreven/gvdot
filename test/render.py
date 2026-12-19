@@ -211,7 +211,7 @@ def test_save():
     dot.save(test_png, format='jpg')
     assert image_file_format(test_png) == 'JPEG'
 
-    expect_ex(ValueError, lambda: dot.save(f"{dir}/test.unknown"))
+    expect_ex(ValueError, lambda: dot.save(f"{dir}/test_png"))
     expect_ex(ValueError, lambda: dot.save(f"{dir}/test"))
     expect_ex(FileExistsError, lambda: dot.save(test_png,exclusive=True))
 

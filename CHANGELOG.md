@@ -1,5 +1,11 @@
 ## Unreleased
 
+## 1.6.2 - 2026-12-18
+
+#### Changed
+- `Dot.save()` now infers a requested format from any file extension.
+  Previously it only inferred the most common and widely supported formats.
+
 ## 1.6.1 - 2026-12-15
 
 #### Added

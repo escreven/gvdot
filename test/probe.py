@@ -122,7 +122,7 @@ def test_bad_inference():
     result in "inference" issues with descriptive messages and ValueError
     causes.
     """
-    for filename in ("graph", Path("graph.nosuchformat")):
+    for filename in ("graph", Path("graph_png")):
         ex = _require_probe_ex(filename=filename,
                                issues=("inference",), cause=ValueError)
         assert "infer" in str(ex)
