@@ -59,15 +59,10 @@ def _invocation_str(program:str|PathLike, directory:str|PathLike|None) -> str:
 def _infer_format(filename:str|PathLike) -> str:
     filepath = Path(filename)
     extension = filepath.suffix.removeprefix(".").lower()
-    if extension in ('svg','png','jpg','jpeg','gif','pdf'):
-        return extension
-    if extension:
-        raise ValueError(
-            f"Cannot infer format: {filename!r} extension"
-            " it not associated with an implicit format")
-    else:
+    if not extension:
         raise ValueError(
             f"Cannot infer format: {filename!r} has no extension")
+    return extension
 
 
 class Markup:
@@ -1763,9 +1758,7 @@ class Dot(Block):
         :meth:`to_rendered`.
 
         Parameter ``format`` is optional.  If not given, :meth:`save` attempts
-        to infer the format from the file extension.  The file extensions for
-        which :meth:`save` infers formats by case insensitive comparison are
-        ``.svg``, ``.png``, ``.jpg``, ``.jpeg``, ``.gif``, and ``.pdf``.
+        to infer the format from the file extension.
         """
 
         if format is None:
