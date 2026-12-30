@@ -6,7 +6,7 @@ from contextlib import chdir
 from utility import EmptyPathLike, svg_parse, svg_dimensions, likely_full_svg, tempdir
 from utility import expect_ex, image_format, program
 from gvdot import Dot, ShowException
-from gvdot import _core
+from gvdot import _core, force_ascii_svg_show
 
 class _MockIPython:
 
@@ -20,7 +20,14 @@ class _MockIPython:
         self.displayed = []
         return result
 
-    def display(self, content:tuple[str,Any]):
+    def display(self, *args, **kwargs):
+        match args, kwargs:
+            case (tuple((str(),Any)),), {}:
+                self.displayed.append(args[0])
+            case (dict(),), {'raw':True}:
+                self.displayed.append(("AsciiSVG", args[0]["image/svg+xml"]))
+
+    def display_old(self, content:tuple[str,Any]):
         assert type(content) is tuple
         self.displayed.append(content)
 
@@ -118,6 +125,19 @@ def test_show():
         assert displayed[0][0] == "SVG"
         assert svg_parse(displayed[0][1]) and likely_full_svg(displayed[0][1])
 
+        dot.show(format="svg:svg")
+        displayed = mock.take()
+        assert len(displayed) == 1
+        assert displayed[0][0] == "SVG"
+        assert svg_parse(displayed[0][1]) and likely_full_svg(displayed[0][1])
+
+        dot.show(format="svg_inline")
+        displayed = mock.take()
+        assert len(displayed) == 1
+        assert displayed[0][0] == "SVG"
+        assert svg_parse(displayed[0][1])
+        assert not likely_full_svg(displayed[0][1])
+
         dot.show(format="png")
         displayed = mock.take()
         assert len(displayed) == 1
@@ -185,6 +205,39 @@ def test_show():
             assert False
         except RuntimeError as ex:
             assert re.search("IPython.*install", str(ex))
+
+
+def test_show_ascii_svg():
+    """
+    All SVG characters should be ASCII if show_ascii_svg is enabled.  If not
+    enabled, non-ASCII characters should be present if part of the graph.
+    """
+    with _MockIPython() as mock:
+
+        dot = Dot()
+        dot.node(1,label="&epsilon;")
+
+        dot.show(format="svg")
+        displayed = mock.take()
+        assert len(displayed) == 1
+        assert displayed[0][0] == "SVG"
+        assert chr(949) in displayed[0][1]
+
+        try:
+            force_ascii_svg_show(True)
+            dot.show(format="svg")
+            displayed = mock.take()
+            assert len(displayed) == 1
+            assert displayed[0][0] == "AsciiSVG"
+            assert all(ord(c) < 128 for c in displayed[0][1])
+        finally:
+            force_ascii_svg_show(False)
+
+        dot.show(format="svg")
+        displayed = mock.take()
+        assert len(displayed) == 1
+        assert displayed[0][0] == "SVG"
+        assert chr(949) in displayed[0][1]
 
 
 def test_pathlike():

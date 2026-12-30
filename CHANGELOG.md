@@ -1,5 +1,14 @@
 ## Unreleased
 
+#### Added
+- `force_ascii_svg_show()` works around a GitHub notebook rendering bug by
+  causing `Dot.show()` to replace non-ASCII characters in SVG it displays with
+  XML character references.
+
+#### Fixed
+- `Dot.show()` now displays images as SVG when extended `format` forms such as
+  `svg:cairo` or `svg_inline` are specified.
+
 ## 1.6.2 - 2026-12-18
 
 #### Changed

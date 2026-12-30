@@ -130,6 +130,8 @@ Functions
 
 .. autofunction:: probe
 
+.. autofunction:: force_ascii_svg_show
+
 Exceptions
 ----------
 

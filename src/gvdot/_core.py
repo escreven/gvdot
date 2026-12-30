@@ -35,6 +35,35 @@ def _missing_ipython():
         "IPython is required to show Dot objects. "
         "Install with: pip install gvdot[ipython]")
 
+
+_force_ascii_svg_show = False
+
+def force_ascii_svg_show(enabled:bool) -> None:
+    """
+    Work around a GitHub notebook rendering bug.
+
+    :param enabled: :meth:`~Dot.show()` replaces non-ASCII characters in SVG it
+        displays with XML character references if and only if ``enabled`` is
+        True.  By default, :meth:`~Dot.show()` does not replace non-ASCII
+        characters.  This setting is global; it affects every :class:`Dot`
+        instance, including existing ones.
+
+    GitHub does not correctly process certain non-ASCII characters in SVG
+    images embedded in notebook output, causing them to be depicted in GitHub's
+    web interface as escaped UTF-8 byte sequences. If those non-ASCII
+    characters are replaced by corresponding XML character references, GitHub
+    correctly displays the images.
+
+    There is no reason to use this function except in a notebook using
+    :func:`~Dot.show` to display SVG images that might contain non-ASCII
+    characters, and then only if the notebook will be pushed to GitHub and
+    potentially viewed through GitHub's web interface.
+
+    (The GitHub bug was last verified December 29, 2026.)
+    """
+    global _force_ascii_svg_show
+    _force_ascii_svg_show = enabled
+
 #
 # Return a string to pass to subprocess.run() as the command.
 #
@@ -63,6 +92,14 @@ def _infer_format(filename:str|PathLike) -> str:
         raise ValueError(
             f"Cannot infer format: {filename!r} has no extension")
     return extension
+
+#
+# Return the downcased format of a -T Graphviz argument string.
+#
+
+def _pure_format(format:str) -> str:
+    format = format.partition(":")[0].lower()
+    return 'svg' if format == 'svg_inline' else format
 
 
 class Markup:
@@ -1809,8 +1846,14 @@ class Dot(Block):
                 data = self.to_rendered(
                     program=program, format=format, dpi=dpi, size=size,
                     ratio=ratio, timeout=timeout, directory=directory)
-                if format == 'svg':
-                    display(SVG(data))
+                if _pure_format(format) == 'svg':
+                    if _force_ascii_svg_show:
+                        svg = (data.decode()
+                               .encode("ascii", "xmlcharrefreplace")
+                               .decode("ascii"))
+                        display({"image/svg+xml": svg}, raw=True)
+                    else:
+                        display(SVG(data))
                 else:
                     display(Image(data))
             except InvocationException as ex:
