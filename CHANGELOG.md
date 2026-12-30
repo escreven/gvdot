@@ -1,5 +1,9 @@
 ## Unreleased
 
+### Changed
+- Updated the SQLite schema diagrammer example to be consistent with the
+  `light` theme of [sqlitesd](https://github.com/escreven/sqlitesd).
+
 ## 1.7.0 - 2026-12-30
 
 #### Added

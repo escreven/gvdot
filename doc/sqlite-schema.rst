@@ -456,3 +456,11 @@ the `notebook from GitHub
 The sample `registration database
 <https://github.com/escreven/gvdot/tree/main/examples>`_ must be placed in the
 same directory as the notebook.
+
+See Also
+--------
+
+Package `sqlitesqd <https://github.com/escreven/sqlitesd>`_ is a more
+sophisticated, stylable SQLite schema diagrammer with a command line interface
+and an API.  It can be `installed from PyPI
+<https://pypi.org/project/sqlitesd/>`_.
