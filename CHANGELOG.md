@@ -1,5 +1,7 @@
 ## Unreleased
 
+## 1.7.0 - 2026-12-30
+
 #### Added
 - `force_ascii_svg_show()` works around a GitHub notebook rendering bug by
   causing `Dot.show()` to replace non-ASCII characters in SVG it displays with
