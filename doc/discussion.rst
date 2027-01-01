@@ -603,14 +603,14 @@ Escaping
 Graphviz interprets ``\`` (backslash) in string values of certain attributes as
 an escape sequence marker.  Most supported sequences are substitutions.  For
 example, if ``label="Node \N"`` is an attribute of a node in a DOT language
-input file, Graphviz forms that node's label by substituting in the text of the
-node's id.
+input file, Graphviz replaces the ``\N`` with the text of the node's id.
 
 Such substitutions would rarely be useful when building DOT language through
 gvdot since the values which might be substituted in are typically at hand, and
 Python has excellent string formatting capability.  Therefore, gvdot always
 escapes backslash characters that appear in ``str`` :type:`~gvdot._core.ID`
-values, removing escaping as a concern for gvdot applications.
+values, :ref:`nonces <discussion_nonces>`, and :ref:`managed markup
+<managed_markup>` (other than :class:`~gvdot.markup.Raw`).
 
 Graphviz also supports line break escape sequences ``\l``, ``\n``, and ``\r``
 for left-aligned, centered, and right-aligned multiline text.  While those

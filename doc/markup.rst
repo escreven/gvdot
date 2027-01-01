@@ -65,6 +65,8 @@ of same-named elements are similar but not identical.
 Base Classes
 ------------
 
+.. _managed_markup:
+
 .. autoclass:: Managed
     :show-inheritance:
     :members:
