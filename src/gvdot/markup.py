@@ -1,4 +1,5 @@
 from __future__ import annotations
+from collections.abc import Iterable, Iterator
 import re
 import html
 from typing import Literal, NoReturn, Self, Any
@@ -11,7 +12,7 @@ __all__ = (
     'Entity', 'Span', 'Raw', 'Font', 'Bold', 'Italic', 'Underline', 'Overline',
     'Strike', 'Sub', 'Sup', 'BR', 'Table', 'TR', 'TD', 'HR', 'VR', 'Img',
     'B', 'I', 'U', 'O', 'S',
-    'with_entities',
+    'with_entities', 'with_line_breaks',
 )
 
 #
@@ -25,6 +26,18 @@ _text_classes:tuple[type,...]
 _ALLOWED_CHILDREN:dict[type,set[type]]
 
 _ALLOWED_ROOTS:set[type]
+
+#
+# We escape backslashes in attributes that undergo backslash substitution.
+#
+
+_BACKSLASH_SENSITIVE = {
+    "href",
+    "id",
+    "target",
+    "title",
+    "tooltip",
+}
 
 #
 # Raise a RuntimeError describing a constraint violation.
@@ -70,7 +83,10 @@ class Managed(ABC):
             name.replace('_','-'):
                 "true" if value is True else
                 "false" if value is False else
-                html.escape(str(value))
+                html.escape(
+                    str(value).replace("\\","\\\\")
+                    if name in _BACKSLASH_SENSITIVE
+                    else str(value))
             for name, value in attributes.items()
             if value is not None
         }
@@ -442,7 +458,8 @@ class Text(Managed, Markup):
         if not isinstance(text,str):
             raise ValueError("Given text is not a str")
         Managed._managed_init(self,Text,{},False)
-        self._text = html.escape(_NONPRINTING_RE.sub('',text))
+        self._text = html.escape(_NONPRINTING_RE.sub('',text)
+                                 .replace("\\","\\\\"))
 
     def __repr__(self) -> str:
         return f"Text<{self._text}>"
@@ -465,9 +482,9 @@ class Text(Managed, Markup):
 _ENTITY_NAME_RE = re.compile(
     r"(?:[A-Za-z][A-Za-z0-9]*|#[0-9]+|#(?:x|X)[0-9A-Fa-f]+)")
 
-def _entity_range_check(entity:int):
-    if entity < 0 or entity > 0x10FFFF:
-        raise ValueError(f"Numeric entity value {entity} is out of range.")
+def _entity_range_check(codepoint:int):
+    if codepoint < 0 or codepoint > 0x10FFFF:
+        raise ValueError(f"Numeric entity value {codepoint} is out of range.")
 
 class Entity(Managed, Markup):
     """
@@ -520,24 +537,26 @@ class Entity(Managed, Markup):
     def _concrete_markup(self): return True # pragma: no cover
 
     def __init__(self,entity:str|int):
-
+        codepoint:int|None = None
         match entity:
             case str() if _ENTITY_NAME_RE.fullmatch(entity):
                 if entity[0] == '#':
                     if entity[1] in ('x','X'):
-                        _entity_range_check(int(entity[2:],16))
+                        codepoint = int(entity[2:],16)
+                        _entity_range_check(codepoint)
                         entity = '#x' + entity[2:]
                     else:
-                        _entity_range_check(int(entity[1:],10))
+                        codepoint = int(entity[1:],10)
+                        _entity_range_check(codepoint)
                 entity = f"&{entity};"
             case int():
-                entity = int(entity) # Required by bool subtype of int
-                _entity_range_check(entity)
-                entity = f"&#{entity};"
+                codepoint = int(entity) # Required by bool subtype of int
+                _entity_range_check(codepoint)
+                entity = f"&#{codepoint};"
             case _:
                 raise ValueError(f"Invalid entity {entity!r}")
         Managed._managed_init(self,Entity,{},False)
-        self._text = entity
+        self._text = "\\\\" if codepoint == 92 else entity
 
     def __repr__(self) -> str:
         return f"Entity<{self._text}>"
@@ -912,6 +931,7 @@ _ALLOWED_CHILDREN = {
 _ALLOWED_ROOTS = set((*_text_classes, Table, Raw))
 
 
+
 _ENTITY_RE = re.compile(f"&({_ENTITY_NAME_RE.pattern});")
 
 def with_entities(text:str) -> Text | Span:
@@ -951,3 +971,35 @@ def with_entities(text:str) -> Text | Span:
         content.append(text[start:])
 
     return Span(*content)
+
+
+def with_line_breaks(lines:str|Iterable[str], align:Align='center') -> Span:
+    """
+    Return a :class:`Span` of lines terminated by :class:`BR` elements.
+
+    :param lines: A multi-line string or multiple lines.
+        ``with_line_breaks(s)`` for string ``s`` is equivalent to
+        ``with_line_breaks(s.splitlines())``.
+
+    :param align: The relative line alignment, ``'center'`` by default.
+
+    The code
+
+    .. code-block:: python
+
+        dot = Dot()
+        dot.node(100, label=with_line_breaks("one\\ntwo\\nthree", align="right"))
+
+    is equivalent to
+
+    .. code-block:: python
+
+        dot = Dot()
+        dot.node(100, label=Span("one", BR(align="right"),
+                                 "two", BR(align="right"),
+                                 "three", BR(align="right")))
+    """
+    span = Span()
+    for line in lines.splitlines() if isinstance(lines,str) else lines:
+        span.add(Text(line),BR(align=align))
+    return span

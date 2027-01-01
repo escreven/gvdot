@@ -559,6 +559,21 @@ def markup_with_entities_example() -> list[Artifact]:
     ]
 
 
+def markup_with_line_breaks_example() -> list[Artifact]:
+
+    from gvdot.markup import with_line_breaks
+    from gvdot import Dot
+
+    def code():
+        dot = Dot()
+        dot.node(1, label=with_line_breaks("one\ntwo\nthree", align="right"))
+        return dot
+
+    return [
+        Image("markup/with-line-breaks", code())
+    ]
+
+
 # ============================================================================
 #                                QUICK TOUR
 # ============================================================================
