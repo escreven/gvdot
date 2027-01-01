@@ -319,13 +319,14 @@ def test_nonce_names():
     Nonce resolved IDs have the form <prefix>_<n>.  Nonce prefixes can be
     specified as part of the Nonce constructor.  Nonce prefixes are general
     strings, not limited to identifier-like sequences.  Nonce prefixes must be
-    strings.
+    strings.  Backslashes in prefixes are escaped.
     """
     dot = Dot()
     dot.node(Nonce())
     dot.node(Nonce("test"))
     dot.node(Nonce("with space"))
     dot.node(Nonce('and "quotes"'))
+    dot.node(Nonce(r'\G'))
     dot.subgraph(Nonce("cluster"))
     expect_str(dot,
     """
@@ -334,6 +335,7 @@ def test_nonce_names():
         test_1
         "with space_1"
         "and \\"quotes\\"_1"
+        "\\\\G_1"
         subgraph cluster_1 {
         }
     }
