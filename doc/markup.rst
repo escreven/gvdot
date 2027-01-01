@@ -323,3 +323,13 @@ Functions
     .. image:: _static/markup/with-entities.*
         :align: center
         :alt: Comparison of escaped text with converted character entities
+
+|br|
+
+.. autofunction:: with_line_breaks
+
+    and is rendered as
+
+    .. image:: _static/markup/with-line-breaks.*
+        :align: center
+        :alt: Right aligned multiline text

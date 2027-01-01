@@ -1,8 +1,15 @@
 ## Unreleased
 
+### Added
+- `gvdot.markup.with_line_breaks()` for conveniently building multi-line
+  labels.
+
 ### Changed
 - Updated the SQLite schema diagrammer example to be consistent with the
   `light` theme of [sqlitesd](https://github.com/escreven/sqlitesd).
+
+### Fixed
+- Backslashes are now consistently escaped.
 
 ## 1.7.0 - 2026-12-30
 

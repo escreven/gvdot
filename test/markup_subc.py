@@ -1445,3 +1445,118 @@ def test_with_entities():
 
     expect_ex(ValueError, lambda: with_entities(1.23))            #type:ignore
     expect_ex(ValueError, lambda: with_entities(Entity("alpha"))) #type:ignore
+
+
+def test_with_line_breaks():
+    """
+    Function with_line_breaks() should result in a Span with each line
+    terminated by a BR having the correct alignment.
+    """
+    br_left   = '<br align="left"/>'
+    br_center = '<br align="center"/>'
+    br_right  = '<br align="right"/>'
+
+    span = with_line_breaks("")
+    assert span.vacuous()
+
+    span = with_line_breaks("\n")
+    assert str(span) == br_center
+
+    span = with_line_breaks("A\n")
+    assert str(span) == f'A{br_center}'
+
+    span = with_line_breaks("A\nB")
+    assert str(span) == f'A{br_center}B{br_center}'
+
+    span = with_line_breaks("A\nB\n")
+    assert str(span) == f'A{br_center}B{br_center}'
+
+    span = with_line_breaks("A\nB\n", align='left')
+    assert str(span) == f'A{br_left}B{br_left}'
+
+    span = with_line_breaks("A\nB\n", align='right')
+    assert str(span) == f'A{br_right}B{br_right}'
+
+    span = with_line_breaks(())  #type:ignore
+    assert span.vacuous()
+
+    span = with_line_breaks(("",))
+    assert str(span) == br_center
+
+    span = with_line_breaks(("A",))
+    assert str(span) == f'A{br_center}'
+
+    span = with_line_breaks(("A","B"))
+    assert str(span) == f'A{br_center}B{br_center}'
+
+    span = with_line_breaks(("A","B"), align="left")
+    assert str(span) == f'A{br_left}B{br_left}'
+
+    span = with_line_breaks(("A","B"), align="right")
+    assert str(span) == f'A{br_right}B{br_right}'
+
+
+def test_backslash_escape():
+    """
+    Backslashes should be escaped in text as well as attributes that undergo
+    backslash substitution.  This includes entities.  Backslashes should not be
+    escaped in other attributes.  Raw() should not escape blackslashes.
+    """
+    #
+    # Text() is escaped.
+    #
+    dot = Dot(id="Bogon").graph(label=Text(r"(\G)"))
+    assert r"(\\G)" in str(dot)
+    assert r"(\G)" in (svg := dot.to_svg())
+    assert "(Bogon)" not in svg
+
+    #
+    # Entity() is escaped.
+    #
+    for form in ("#92", "#092", "#x5c", "#x05c", "#X5C"):
+        dot = Dot().graph(label=Entity(form))
+        assert r"\\" in str(dot)
+
+    #
+    # Backslash sensitive attributes are escaped.
+    #
+    for attr in ("href", "id", "target", "title", "tooltip"):
+        kwargs = { attr: r"(\G)" }
+        dot = Dot(id="Bogon").graph(
+            label=Table(TR(TD()),**kwargs)) #type:ignore
+        assert r"(\\G)" in str(dot), attr
+        if attr not in ("id", "target"):
+            assert r"(\G)" in (svg := dot.to_svg()), attr
+            assert "(Bogon)" not in svg, attr
+
+    #
+    # Non-backslash sensitive attributes are not escaped.
+    #
+    dot = Dot(id="Bogon").graph(
+        label=Table(TR(TD()),color=r"(\G)")) #type:ignore
+    assert r"(\G)" in str(dot)
+
+    #
+    # Raw() is not escaped.
+    #
+    dot = Dot(id="Bogon").graph(label=Raw(r"(\G)"))
+    assert r"(\G)" in str(dot)
+    assert r"(Bogon)" in (svg := dot.to_svg())
+
+    #
+    # Spans don't disrupt escaping.
+    #
+    dot = Dot(id="Bogon").graph(label=Span(
+        r"So\Gme", r"\G", "poor", Entity("#92"), "Gcreature"))
+    s = str(dot)
+    assert s.count("\\\\") == 3
+    assert s.count("Bogon") == 1
+
+    #
+    # Neither does with_entities().
+    #
+    dot = Dot(id="Bogon").graph(label=with_entities(
+        r"So\Gme\Gpoor&#92;Gcreature"))
+    s = str(dot)
+    assert s.count("\\\\") == 3
+    assert s.count("Bogon") == 1
