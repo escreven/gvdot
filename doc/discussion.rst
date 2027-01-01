@@ -597,6 +597,36 @@ for nodes representing entity attributes.  The red-black tree generator creates
 phantom nodes with :class:`Nonce` identifiers to steer Graphviz toward a good
 tree layout.
 
+Escaping
+--------
+
+Graphviz interprets ``\`` (backslash) in string values of certain attributes as
+an escape sequence marker.  Most supported sequences are substitutions.  For
+example, if ``label="Node \N"`` is an attribute of a node in a DOT language
+input file, Graphviz forms that node's label by substituting in the text of the
+node's id.
+
+Such substitutions would rarely be useful when building DOT language through
+gvdot since the values which might be substituted in are typically at hand, and
+Python has excellent string formatting capability.  Therefore, gvdot always
+escapes backslash characters that appear in ``str`` :type:`~gvdot._core.ID`
+values, removing escaping as a concern for gvdot applications.
+
+Graphviz also supports line break escape sequences ``\l``, ``\n``, and ``\r``
+for left-aligned, centered, and right-aligned multiline text.  While those
+sequences cannot be used in gvdot applications because the triggering backslash
+is escaped, gvdot includes an alternative, function
+:func:`~gvdot.markup.with_line_breaks` defined in the ``gvdot.markup`` module:
+
+.. include:: _code/discussion/escaping-wlb.py.rst
+
+.. image:: _static/discussion/escaping-wlb.*
+    :align: center
+    :alt: Multiline labels
+
+|br| As shown above, you can easily combine :func:`with_line_breaks` with other
+``gvdot.markup`` styling elements.
+
 Rendering
 ---------
 

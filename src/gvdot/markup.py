@@ -977,7 +977,7 @@ def with_line_breaks(lines:str|Iterable[str], align:Align='center') -> Span:
     """
     Return a :class:`Span` of lines terminated by :class:`BR` elements.
 
-    :param lines: A multi-line string or multiple lines.
+    :param lines: A multi-line string or an interable of lines.
         ``with_line_breaks(s)`` for string ``s`` is equivalent to
         ``with_line_breaks(s.splitlines())``.
 

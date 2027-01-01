@@ -1,5 +1,7 @@
 ## Unreleased
 
+## 1.8.0 - 2027-01-01
+
 ### Added
 - `gvdot.markup.with_line_breaks()` for conveniently building multi-line
   labels.
